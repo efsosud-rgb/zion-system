@@ -8,6 +8,14 @@ Dois backends:
 
 O import de ``python-escpos`` é opcional: sem a lib, o app continua abrindo
 e imprimindo via arquivo/diálogo do sistema.
+
+Importante: o ``except`` captura ``OSError`` além de ``ImportError``.
+No .exe (PyInstaller) o import do escpos pode levantar ``FileNotFoundError``
+(um ``OSError``) quando um arquivo de dados da lib — ex.
+``capabilities.json`` — não foi empacotado: sem isso o app morria na
+importação, antes mesmo de abrir a tela de login (bug da v1.4.0, corrigido
+na v1.4.1). Um escpos quebrado ou incompleto nunca pode matar o app: ele
+cai para o ``SystemPrinter``.
 """
 
 import os
@@ -16,7 +24,7 @@ from pathlib import Path
 
 try:
     from escpos import printer as escpos_printer  # python-escpos (opcional)
-except ImportError:  # pragma: no cover - ambiente sem a lib
+except (ImportError, OSError):  # sem a lib OU lib incompleta no .exe
     escpos_printer = None
 
 LARGURA = 42  # colunas do cupom
