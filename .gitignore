@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+.venv/
+venv/
+dist/
+build/
+*.spec
+!zion.spec
+backups/
+cupons/
+*.log
+.DS_Store
+
+.pytest_cache/
