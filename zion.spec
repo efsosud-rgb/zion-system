@@ -2,13 +2,23 @@
 """PyInstaller spec do Zion System — gera dist/ZionSystem.exe (onefile, windowed)."""
 import os
 
+# Dados do python-escpos (ex. capabilities.json): sem eles o import do
+# escpos levanta FileNotFoundError dentro do .exe e o app morre ao abrir
+# (bug da v1.4.0, corrigido na v1.4.1). O try/except mantém o spec
+# importável mesmo onde o escpos não está instalado (ex. lint local).
+try:
+    from PyInstaller.utils.hooks import collect_data_files
+    _escpos_datas = collect_data_files('escpos')
+except Exception:
+    _escpos_datas = []
+
 block_cipher = None
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('zion/assets/capa_zion.png', 'zion/assets')],
+    datas=[('zion/assets/capa_zion.png', 'zion/assets')] + _escpos_datas,
     hiddenimports=[
         'zion',
         'zion.import_products',
@@ -38,6 +48,11 @@ a = Analysis(
         'zion.hardware.scale',
         'zion.hardware.printer',
         'zion.hardware.tef',
+        'escpos',
+        'escpos.printer',
+        'escpos.capabilities',
+        'escpos.exceptions',
+        'escpos.magicencode',
     ],
     hookspath=[],
     hooksconfig={},
