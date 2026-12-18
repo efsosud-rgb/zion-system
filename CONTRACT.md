@@ -334,3 +334,22 @@ nunca pode quebrar a operação da loja).
 - Versão: `zion/__init__.py` `__version__ = "1.4.0"`. Testes: 155
   passando (128 anteriores + 25 novos em `tests/test_sync.py` + 2
   novos imports de UI em `tests/test_ui_smoke.py`).
+
+## v1.4.1 — Correção do crash do .exe ao abrir (adicionado 2026-12-18)
+Bug: no PC do usuário o `ZionSystem.exe` morria ao abrir com
+``Failed to execute script 'main'`` — ``from escpos import printer``
+levantava ``FileNotFoundError`` (arquivo de dados do python-escpos não
+empacotado pelo PyInstaller) e o ``except ImportError`` não capturava
+``OSError``.
+- `zion/hardware/printer.py`: o import do escpos agora captura
+  ``(ImportError, OSError)`` — um escpos ausente ou incompleto no .exe
+  vira ``escpos_printer = None`` e o app cai para o `SystemPrinter`.
+- `zion.spec`: empacota os arquivos de dados do escpos com
+  `collect_data_files('escpos')` e acrescenta os hiddenimports
+  `escpos`, `escpos.printer`, `escpos.capabilities`,
+  `escpos.exceptions` e `escpos.magicencode`.
+- `tests/test_exe_empacotamento.py`: regressão — simula o escpos
+  quebrado (stub que levanta `FileNotFoundError`) e prova que o módulo
+  carrega, a térmica USB cai para o `SystemPrinter` e o cupom é salvo.
+- Versão: `zion/__init__.py` `__version__ = "1.4.1"`. Testes: 159
+  passando (155 anteriores + 4 novos em `tests/test_exe_empacotamento.py`).
