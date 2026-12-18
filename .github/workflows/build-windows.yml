@@ -1,0 +1,64 @@
+name: Build Windows (.exe)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run tests
+        run: python -m pytest tests/ -q -k "not smoke"
+
+      - name: Build executable with PyInstaller
+        run: pyinstaller zion.spec
+
+      - name: Check executable
+        run: |
+          if (-Not (Test-Path dist/ZionSystem.exe)) { throw "ZionSystem.exe não foi gerado" }
+          Get-Item dist/ZionSystem.exe | Select-Object Name, Length
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZionSystem-Windows
+          path: dist/ZionSystem.exe
+          if-no-files-found: error
+
+      - name: Create Release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ZionSystem.exe
+          body: |
+            ## Zion System ${{ github.ref_name }}
+
+            Baixe o `ZionSystem.exe` abaixo e execute no PC da loja — não precisa instalar nada.
+
+            **Acesso de demonstração:** usuário `admin`, PIN `1234`. Altere o PIN antes de usar na loja.
+
+            > A NFC-e nesta versão é de demonstração (sem valor fiscal). Veja o README para os próximos passos (certificado A1 + homologação SEFAZ).
+          draft: false
+          prerelease: false
