@@ -4,7 +4,7 @@ ERP local para a loja de rações **Garcia Rações**, feito para rodar no PC da
 **sem precisar de internet**. Vendas no balcão (PDV), venda a granel com balança,
 emissão de NFC-e, financeiro, caixa, estoque e cadastros — tudo em um único sistema.
 
-> **Versão 1.3.0** — o sistema já vende, controla estoque e caixa
+> **Versão 1.4.1** — corrige o crash do `ZionSystem.exe` ao abrir no Windows (o import do python-escpos podia levantar `FileNotFoundError` no .exe; agora um escpos quebrado ou ausente cai para a impressão pelo sistema, sem matar o app). O sistema já vende, controla estoque e caixa
 > de verdade, com log estruturado e métricas locais (menu "Logs e métricas"),
 > validação centralizada de cadastros e NFC-e, fidelidade com pontos,
 > promoções automáticas no PDV e curva ABC. A tela de login usa a capa do
