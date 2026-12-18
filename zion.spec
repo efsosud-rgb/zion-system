@@ -1,0 +1,75 @@
+# -*- mode: python ; coding: utf-8 -*-
+"""PyInstaller spec do Zion System — gera dist/ZionSystem.exe (onefile, windowed)."""
+import os
+
+block_cipher = None
+
+a = Analysis(
+    ['main.py'],
+    pathex=[],
+    binaries=[],
+    datas=[('zion/assets/capa_zion.png', 'zion/assets')],
+    hiddenimports=[
+        'zion',
+        'zion.import_products',
+        'zion.observability',
+        'zion.ui',
+        'zion.ui.app',
+        'zion.ui.login',
+        'zion.ui.pdv',
+        'zion.ui.dashboard',
+        'zion.ui.cadastros',
+        'zion.ui.estoque',
+        'zion.ui.importacao',
+        'openpyxl',
+        'openpyxl.cell',
+        'openpyxl.workbook',
+        'openpyxl.worksheet',
+        'openpyxl.utils',
+        'zion.ui.financeiro',
+        'zion.ui.fidelidade',
+        'zion.sync',
+        'zion.ui.sincronizacao',
+        'zion.ui.caixa',
+        'zion.ui.observabilidade',
+        'zion.ui.configuracoes',
+        'zion.ui.widgets',
+        'zion.hardware',
+        'zion.hardware.scale',
+        'zion.hardware.printer',
+        'zion.hardware.tef',
+    ],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=block_cipher,
+    noarchive=False,
+)
+
+pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    [],
+    name='ZionSystem',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=None,
+)
